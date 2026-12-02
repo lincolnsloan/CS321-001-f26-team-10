@@ -7,6 +7,7 @@ import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 
 public class BTree implements BTreeInterface
 {
@@ -29,17 +30,17 @@ public class BTree implements BTreeInterface
     private int cacheSize;
 
     /* Constructor for creating a new BTree */
-    public BTree(String filename) throws BTreeException, IOException {
+    public BTree(String filename) throws BTreeException {
         this(0, filename, false, 0);
     }
 
     /* Constructor for creating a new BTree with a specified degree */
-    public BTree(int degree, String filename) throws BTreeException, IOException {
+    public BTree(int degree, String filename) throws BTreeException {
         this(degree, filename, false, 0);
     }
 
     /* Constructor for creating a new BTree with caching enabled */
-    public BTree(int degree, String filename, boolean useCache, int cacheSize) throws BTreeException, IOException {
+    public BTree(int degree, String filename, boolean useCache, int cacheSize) throws BTreeException {
         this.filename = filename;
         this.file = new File(filename);
         this.useCache = useCache;
@@ -52,10 +53,9 @@ public class BTree implements BTreeInterface
         }
 
         try {
-            if (!file.exists()) {
+            if (!file.exists() || file.length() == 0) {
                 file.createNewFile();
-                dataFile = new RandomAccessFile(file, "rw");
-                fileChannel = dataFile.getChannel();
+                openFile();
 
                 nextDiskAddress = METADATA_SIZE;
                 rootAddress = nextDiskAddress;
@@ -70,14 +70,35 @@ public class BTree implements BTreeInterface
                 writeMetadata();
                 diskWrite(root);
             } else {
-                dataFile = new RandomAccessFile(file, "rw");
-                fileChannel = dataFile.getChannel();
+                openFile();
                 readMetadata();
                 root = diskRead(rootAddress);
+                nextDiskAddress = fileChannel.size();
             }
         } catch (IOException e) {
             throw new BTreeException("Failed to initialize BTree file: " + e.getMessage());
+        } finally {
+            closeFile();
         }
+    }
+
+    /* The file is only held open while a public operation runs, so it can
+       be deleted between operations (Windows will not delete an open file). */
+    private void openFile() throws IOException {
+        dataFile = new RandomAccessFile(file, "rw");
+        fileChannel = dataFile.getChannel();
+    }
+
+    private void closeFile() {
+        try {
+            if (dataFile != null) {
+                dataFile.close();
+            }
+        } catch (IOException e) {
+            // nothing useful to do if close fails
+        }
+        dataFile = null;
+        fileChannel = null;
     }
 
     private BTreeNode diskRead(long diskAddress) throws IOException {
@@ -226,6 +247,15 @@ public class BTree implements BTreeInterface
 
     @Override
     public void insert(TreeObject obj) throws IOException {
+        openFile();
+        try {
+            insertInternal(obj);
+        } finally {
+            closeFile();
+        }
+    }
+
+    private void insertInternal(TreeObject obj) throws IOException {
         int found = findKey(root, obj);
         if (found >= 0) {
             root.getKey(found).incCount();
@@ -238,6 +268,7 @@ public class BTree implements BTreeInterface
             height++;
             root.setChild(0, oldRoot.getAddress());
             rootAddress = root.getAddress();
+            writeMetadata();
             splitChild(root, 0);
             insertNonFull(root, obj);
         } else {
@@ -356,8 +387,30 @@ public class BTree implements BTreeInterface
 
     @Override
     public void dumpToFile(PrintWriter out) throws IOException {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'dumpToFile'");
+        openFile();
+        try {
+            dumpNode(root, out);
+            out.flush();
+        } finally {
+            closeFile();
+        }
+    }
+
+    /* In-order traversal; one "<key> <frequency>" line per key. */
+    private void dumpNode(BTreeNode node, PrintWriter out) throws IOException {
+        if (node == null) {
+            return;
+        }
+        for (int i = 0; i < node.getNumKeys(); i++) {
+            if (!node.isLeaf()) {
+                dumpNode(diskRead(node.getChild(i)), out);
+            }
+            TreeObject obj = node.getKey(i);
+            out.print(obj.getKey() + " " + obj.getCount() + "\n");
+        }
+        if (!node.isLeaf()) {
+            dumpNode(diskRead(node.getChild(node.getNumKeys())), out);
+        }
     }
 
     @Override
@@ -368,8 +421,71 @@ public class BTree implements BTreeInterface
 
     @Override
     public TreeObject search(String key) throws IOException {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'search'");
+        if (key == null || root == null) {
+            return null;
+        }
+        openFile();
+        try {
+            return searchNode(root, key);
+        } finally {
+            closeFile();
+        }
+    }
+
+    /* B-TREE-SEARCH (0-based): find the first key >= target, then either
+       return it, stop at a leaf, or descend into the matching child. */
+    private TreeObject searchNode(BTreeNode node, String key) throws IOException {
+        while (node != null) {
+            int i = 0;
+            int cmp = 1;
+            while (i < node.getNumKeys()) {
+                cmp = key.compareTo(node.getKey(i).getKey());
+                if (cmp <= 0) {
+                    break;
+                }
+                i++;
+            }
+
+            if (i < node.getNumKeys() && cmp == 0) {
+                return node.getKey(i);
+            }
+            if (node.isLeaf()) {
+                return null;
+            }
+            // The root stays in memory; every other node comes from disk.
+            node = diskRead(node.getChild(i));
+        }
+        return null;
+    }
+
+    /**
+     * Returns every key in the tree in sorted order (in-order traversal).
+     * Each key appears once; frequencies are not repeated.
+     */
+    public String[] getSortedKeyArray() throws IOException {
+        ArrayList<String> keys = new ArrayList<>();
+        openFile();
+        try {
+            collectKeys(root, keys);
+        } finally {
+            closeFile();
+        }
+        return keys.toArray(new String[0]);
+    }
+
+    private void collectKeys(BTreeNode node, ArrayList<String> keys) throws IOException {
+        if (node == null) {
+            return;
+        }
+        for (int i = 0; i < node.getNumKeys(); i++) {
+            if (!node.isLeaf()) {
+                collectKeys(diskRead(node.getChild(i)), keys);
+            }
+            keys.add(node.getKey(i).getKey());
+        }
+        if (!node.isLeaf()) {
+            collectKeys(diskRead(node.getChild(node.getNumKeys())), keys);
+        }
     }
 
     @Override
