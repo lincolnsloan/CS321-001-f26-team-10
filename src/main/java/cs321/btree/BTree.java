@@ -212,7 +212,6 @@ public class BTree implements BTreeInterface
         buffer.flip();
         if (buffer.remaining() >= Long.BYTES) {
             rootAddress = buffer.getLong();
-
         }
     }
 
@@ -384,31 +383,6 @@ public class BTree implements BTreeInterface
 
     private boolean isFull(BTreeNode node) {
         return node.getNumKeys() == 2 * degree - 1;
-    }
-
-    public String[] getSortedKeyArray() throws IOException {
-        ArrayList<String> keys = new ArrayList<>();
-
-        inOrderTraversal(root, keys);
-        return keys.toArray(new String[0]);
-    }
-
-    private BTreeNode inOrderTraversal(BTreeNode node, ArrayList<String> keys) throws IOException {
-        if (node == null) {
-            return null;
-        }
-        for (int i = 0; i < node.getNumKeys(); i++) {
-            if (!node.isLeaf()) {
-                BTreeNode child = diskRead(node.getChild(i));
-                inOrderTraversal(child, keys);
-            }
-            keys.add(node.getKey(i).getKey());
-        }
-        if (!node.isLeaf()) {
-            BTreeNode child = diskRead(node.getChild(node.getNumKeys()));
-            inOrderTraversal(child, keys);
-        }
-        return node;
     }
 
     @Override
