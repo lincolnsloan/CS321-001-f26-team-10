@@ -1,12 +1,12 @@
 package cs321.create;
 
-import cs321.btree.BTree;
-import cs321.btree.TreeObject;
-import cs321.common.ParseArgumentException;
-
 import java.io.File;
 import java.io.PrintWriter;
 import java.util.List;
+
+import cs321.btree.BTree;
+import cs321.btree.TreeObject;
+import cs321.common.ParseArgumentException;
 
 /**
  * The driver class for building a BTree representation of an SSH Log file.
@@ -28,7 +28,7 @@ public class SSHCreateBTree {
     public static void main(String[] args) throws Exception {
         SSHCreateBTreeArguments arguments;
         try {
-            arguments = parseArguments(args);
+            arguments = SSHCreateBTreeArguments.parseArguments(args);
         } catch (ParseArgumentException exception) {
             printUsageAndExit(exception.getMessage());
             return;
@@ -61,15 +61,6 @@ public class SSHCreateBTree {
                 btree.dumpToFile(out);
             }
         }
-    }
-
-    /**
-     * Process command line arguments.
-     *
-     * @param args the command line arguments passed to the main method
-     */
-    public static SSHCreateBTreeArguments parseArguments(String[] args) throws ParseArgumentException {
-        return null;
     }
 
     /**

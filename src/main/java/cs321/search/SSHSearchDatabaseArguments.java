@@ -30,14 +30,18 @@ public class SSHSearchDatabaseArguments {
                 throw new ParseArgumentException("Invalid argument format: " + arg);
             }
 
-            if (parts[0].equals(TYPE)) {
-                parseType(parts[1]);
-            } else if (parts[0].equals(DATABASE_PATH)) {
-                parseDatabasePath(parts[1]);
-            } else if (parts[0].equals(FREQUENCY)) {
-                frequencyArg = parts[1];
-            } else {
-                throw new ParseArgumentException("Unknown argument: " + arg);
+            switch (parts[0]) {
+                case TYPE:
+                    this.type = ParseArgumentUtils.parseType(parts[1]);
+                    break;
+                case DATABASE_PATH:
+                    parseDatabasePath(parts[1]);
+                    break;
+                case FREQUENCY:
+                    frequencyArg = parts[1];
+                    break;
+                default:
+                    throw new ParseArgumentException("Unknown argument: " + arg);
             }
         }
 
@@ -88,47 +92,6 @@ public class SSHSearchDatabaseArguments {
             "--type=<type> --database=<file-path> --top-frequency=<10/25/50>");
     }
 
-    /**
-     * Parses the type argument for the SSHSearchDatabase program.
-     * @param type the type argument
-     * @throws ParseArgumentException if the type is invalid
-     */
-    private void parseType(String type) throws ParseArgumentException {
-        switch (type) {
-            case "test":
-                this.type = "test";
-                break;
-            case "accepted-time":
-                this.type = "acceptedtime";
-                break;
-            case "accepted-ip":
-                this.type = "acceptedip";
-                break;
-            case "invalid-ip":
-                this.type = "invalidip";
-                break;
-            case "invalid-time":
-                this.type = "invalidtime";
-                break;
-            case "failed-ip":
-                this.type = "failedip";
-                break;
-            case "failed-time":
-                this.type = "failedtime";
-                break;
-            case "reverseaddress-ip":
-                this.type = "reverseaddressip";
-                break;
-            case "reverseaddress-time":
-                this.type = "reverseaddresstime";
-                break;
-            case "user-ip":
-                this.type = "userip";
-                break;
-            default:
-                throw new ParseArgumentException("Invalid type: " + type);
-        }
-    }
 
     /**
      * Parses the database path argument for the SSHSearchDatabase program.

@@ -101,15 +101,15 @@ public class SSHFileReader {
             throw new IllegalArgumentException("Tree type is required");
         }
         switch (treeType) {
-            case "accepted-ip":
-            case "accepted-time":
-            case "failed-ip":
-            case "failed-time":
-            case "invalid-ip":
-            case "invalid-time":
-            case "reverseaddress-ip":
-            case "reverseaddress-time":
-            case "user-ip":
+            case "acceptedip":
+            case "acceptedtime":
+            case "failedip":
+            case "failedtime":
+            case "invalidip":
+            case "invalidtime":
+            case "reverseaddressip":
+            case "reverseaddresstime":
+            case "userip":
                 return;
             default:
                 throw new IllegalArgumentException("Unknown tree type: " + treeType);
@@ -123,19 +123,19 @@ public class SSHFileReader {
     private static String buildKey(String treeType, String activity, String hourMinute,
             String fourth, String fifth) {
         switch (treeType) {
-            case "accepted-ip":
+            case "acceptedip":
                 return activityField(activity, "Accepted", fifth);
-            case "accepted-time":
+            case "acceptedtime":
                 return activityField(activity, "Accepted", hourMinute);
-            case "failed-ip":
+            case "failedip":
                 return activityField(activity, "Failed", fifth);
-            case "failed-time":
+            case "failedtime":
                 return activityField(activity, "Failed", hourMinute);
-            case "invalid-ip":
+            case "invalidip":
                 return activityField(activity, "Invalid", fifth);
-            case "invalid-time":
+            case "invalidtime":
                 return activityField(activity, "Invalid", hourMinute);
-            case "reverseaddress-ip":
+            case "reverseaddressip":
                 if ("reverse".equals(activity)) {
                     return "reverse-" + fifth;
                 }
@@ -143,12 +143,12 @@ public class SSHFileReader {
                     return "Address-" + fourth;
                 }
                 return null;
-            case "reverseaddress-time":
+            case "reverseaddresstime":
                 if ("reverse".equals(activity) || "Address".equals(activity)) {
                     return activity + "-" + hourMinute;
                 }
                 return null;
-            case "user-ip":
+            case "userip":
                 if ("Accepted".equals(activity) || "Failed".equals(activity)
                         || "Invalid".equals(activity)) {
                     return fourth + "-" + fifth;

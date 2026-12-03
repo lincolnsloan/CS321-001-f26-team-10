@@ -27,3 +27,5 @@ dumps/dump-*
 test.db
 output/*
 results/*
+file.*
+dump*
