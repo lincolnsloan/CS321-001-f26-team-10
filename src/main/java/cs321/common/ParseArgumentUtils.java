@@ -14,7 +14,11 @@ public class ParseArgumentUtils
 
     public static int convertStringToInt(String argument) throws ParseArgumentException
     {
-        return 0;
+        try {
+            return Integer.parseInt(argument);
+        } catch (NumberFormatException e) {
+            throw new ParseArgumentException("Invalid integer argument: " + argument);
+        }
     }
 
     /**

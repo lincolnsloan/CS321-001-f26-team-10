@@ -53,7 +53,7 @@ public class SSHFileReader {
      */
     public static List<String> readKeys(String filename, String treeType) throws IOException {
         requireKnownType(treeType);
-        List<String> keys = new ArrayList<String>();
+        List<String> keys = new ArrayList<>();
         try (BufferedReader reader = Files.newBufferedReader(Paths.get(filename), StandardCharsets.UTF_8)) {
             String line;
             while ((line = reader.readLine()) != null) {

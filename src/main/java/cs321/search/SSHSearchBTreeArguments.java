@@ -88,58 +88,54 @@ public class SSHSearchBTreeArguments
         int debugLevel = 0;
         String parts[];
 
-        try {
-            for (String arg : args) {
-                parts = arg.split("=", 2);
-                if (parts.length != 2) {
-                    throw new ParseArgumentException("Invalid argument format: " + arg);
-                }
-                if (parts[1].isEmpty()) {
-                    throw new ParseArgumentException("Argument value cannot be empty: " + parts[0]);
-                }
-
-                switch (parts[0]) {
-                    case USE_CACHE:
-                        useCache = Integer.parseInt(parts[1]);
-                        if (useCache != 0 && useCache != 1) {
-                            throw new ParseArgumentException("Invalid use cache value: " + useCache);
-                        }
-                        hasCacheArg = true;
-                        break;
-                    case DEGREE:
-                        // Parse the degree value
-                        degree = Integer.parseInt(parts[1]);
-                        if (degree < 0 || degree == 1) {
-                            throw new ParseArgumentException("Invalid degree value: " + degree);
-                        }
-                        hasDegreeArg = true;
-                        break;
-                    case BTREE_FILE:
-                        // Parse the btree file path
-                        btreeFile = parts[1];
-                        break;
-                    case QUERY_FILE:
-                        // Parse the query file path
-                        queryFile = parts[1];
-                        break;
-                    case CACHE_SIZE:
-                        cacheSize = Integer.parseInt(parts[1]);
-                        break;
-                    case FREQUENCY:
-                        topFrequency = ParseArgumentUtils.parseFrequency(parts[1]);
-                        break;
-                    case DEBUG:
-                        debugLevel = Integer.parseInt(parts[1]);
-                        if (debugLevel < 0 || debugLevel > 1) {
-                            throw new ParseArgumentException("Invalid debug level: " + debugLevel);
-                        }
-                        break;
-                    default:
-                        throw new ParseArgumentException("Unknown argument: " + arg);
-                }
+        for (String arg : args) {
+            parts = arg.split("=", 2);
+            if (parts.length != 2) {
+                throw new ParseArgumentException("Invalid argument format: " + arg);
             }
-        } catch (NumberFormatException e) {
-            throw new ParseArgumentException("Error parsing arguments: " + e.getMessage());
+            if (parts[1].isEmpty()) {
+                throw new ParseArgumentException("Argument value cannot be empty: " + parts[0]);
+            }
+
+            switch (parts[0]) {
+                case USE_CACHE:
+                    useCache = ParseArgumentUtils.convertStringToInt(parts[1]);
+                    if (useCache != 0 && useCache != 1) {
+                        throw new ParseArgumentException("Invalid use cache value: " + useCache);
+                    }
+                    hasCacheArg = true;
+                    break;
+                case DEGREE:
+                    // Parse the degree value
+                    degree = ParseArgumentUtils.convertStringToInt(parts[1]);
+                    if (degree < 0 || degree == 1) {
+                        throw new ParseArgumentException("Invalid degree value: " + degree);
+                    }
+                    hasDegreeArg = true;
+                    break;
+                case BTREE_FILE:
+                    // Parse the btree file path
+                    btreeFile = parts[1];
+                    break;
+                case QUERY_FILE:
+                    // Parse the query file path
+                    queryFile = parts[1];
+                    break;
+                case CACHE_SIZE:
+                    cacheSize = ParseArgumentUtils.convertStringToInt(parts[1]);
+                    break;
+                case FREQUENCY:
+                    topFrequency = ParseArgumentUtils.parseFrequency(parts[1]);
+                    break;
+                case DEBUG:
+                    debugLevel = ParseArgumentUtils.convertStringToInt(parts[1]);
+                    if (debugLevel < 0 || debugLevel > 1) {
+                        throw new ParseArgumentException("Invalid debug level: " + debugLevel);
+                    }
+                    break;
+                default:
+                    throw new ParseArgumentException("Unknown argument: " + arg);
+            }
         }
 
         if (!hasCacheArg) {
