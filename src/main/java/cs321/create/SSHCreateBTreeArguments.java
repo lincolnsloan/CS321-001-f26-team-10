@@ -94,8 +94,8 @@ public class SSHCreateBTreeArguments
             throw new ParseArgumentException("Invalid number of arguments.");
         }
         boolean useDatabase = false;
-        boolean hasCache = false;
-        boolean hasDegree = false;
+        boolean hasCacheArg = false;
+        boolean hasDegreeArg = false;
         String SSHFileName = null;
         String treeType = null;
         String database_string = null;
@@ -121,14 +121,14 @@ public class SSHCreateBTreeArguments
                         if (useCache != 0 && useCache != 1) {
                             throw new ParseArgumentException("Invalid use cache value: " + useCache);
                         }
-                        hasCache = true;
+                        hasCacheArg = true;
                         break;
                     case DEGREE:
                         degree = Integer.parseInt(parts[1]);
                         if (degree < 0 || degree == 1) {
                             throw new ParseArgumentException("Invalid degree: " + degree);
                         }
-                        hasDegree = true;
+                        hasDegreeArg = true;
                         break;
                     case SSH_FILE:
                         SSHFileName = parts[1];
@@ -174,11 +174,11 @@ public class SSHCreateBTreeArguments
                 throw new ParseArgumentException("Invalid type: " + treeType);
             }
 
-            if (!hasDegree) {
+            if (!hasDegreeArg) {
                 throw new ParseArgumentException("Degree must be specified.");
             }
 
-            if (!hasCache) {
+            if (!hasCacheArg) {
                 throw new ParseArgumentException("Cache must be specified.");
             } else if (useCache == 1) {
                 ParseArgumentUtils.verifyRanges(cacheSize, 100, 10000);

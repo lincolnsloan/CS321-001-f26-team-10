@@ -53,7 +53,7 @@ public class SSHSearchDatabaseArguments {
         }
         if (!type.equals("test")) {
             if (frequencyArg != null) {
-                parseFrequency(frequencyArg);
+                this.frequency = ParseArgumentUtils.parseFrequency(frequencyArg);
             } else {
                 throw new ParseArgumentException("Missing required argument: " + FREQUENCY);
             }
@@ -92,7 +92,6 @@ public class SSHSearchDatabaseArguments {
             "--type=<type> --database=<file-path> --top-frequency=<10/25/50>");
     }
 
-
     /**
      * Parses the database path argument for the SSHSearchDatabase program.
      * @param databasePath the database path argument
@@ -103,30 +102,6 @@ public class SSHSearchDatabaseArguments {
             throw new ParseArgumentException("Database path cannot be empty");
         }
         this.databasePath = databasePath;
-    }
-
-    /**
-     * Parses the frequency argument for the SSHSearchDatabase program.
-     * @param frequency the frequency argument
-     * @throws ParseArgumentException if the frequency is invalid
-     */
-    private void parseFrequency(String frequency) throws ParseArgumentException {
-        int parsedFrequency;
-        try {
-            parsedFrequency = Integer.parseInt(frequency);
-        } catch (NumberFormatException e) {
-            throw new ParseArgumentException("Invalid frequency: " + frequency);
-        }
-
-        switch (parsedFrequency) {
-            case 10:
-            case 25:
-            case 50:
-                this.frequency = parsedFrequency;
-                break;
-            default:
-                throw new ParseArgumentException("Frequency out of range: " + frequency);
-        }
     }
 
 }

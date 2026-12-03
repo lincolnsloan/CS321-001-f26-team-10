@@ -18,6 +18,29 @@ public class ParseArgumentUtils
     }
 
     /**
+     * Parses the frequency argument
+     * @param frequency the frequency argument
+     * @throws ParseArgumentException if the frequency is invalid
+     */
+    public static int parseFrequency(String frequency) throws ParseArgumentException {
+        int parsedFrequency;
+        try {
+            parsedFrequency = Integer.parseInt(frequency);
+        } catch (NumberFormatException e) {
+            throw new ParseArgumentException("Invalid frequency: " + frequency);
+        }
+
+        switch (parsedFrequency) {
+            case 10:
+            case 25:
+            case 50:
+                return parsedFrequency;
+            default:
+                throw new ParseArgumentException("Frequency out of range: " + frequency);
+        }
+    }
+
+    /**
      * Parses the type argument
      * @param type the type argument
      * @throws ParseArgumentException if the type is invalid
