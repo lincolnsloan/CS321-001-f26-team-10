@@ -159,4 +159,18 @@ public class SSHSearchBTreeArguments
 
         return new SSHSearchBTreeArguments(useCache == 1, degree, btreeFile, queryFile, cacheSize, topFrequency, debugLevel);
     }
+
+    @Override
+    public String toString()
+    {
+        return "SSHSearchBTreeArguments{" +
+                "useCache=" + useCache +
+                ", degree=" + degree +
+                ", btreeFile='" + btreeFile + '\'' +
+                ", queryFile='" + queryFile + '\'' +
+                ", cacheSize=" + cacheSize +
+                ", topFrequency=" + topFrequency +
+                ", debugLevel=" + debugLevel +
+                '}';
+    }
 }

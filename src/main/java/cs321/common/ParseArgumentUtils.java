@@ -54,23 +54,23 @@ public class ParseArgumentUtils
             case "test":
                 return "test";
             case "accepted-time":
-                return "acceptedtime";
+                return "accepted-time";
             case "accepted-ip":
-                return "acceptedip";
+                return "accepted-ip";
             case "invalid-ip":
-                return "invalidip";
+                return "invalid-ip";
             case "invalid-time":
-                return "invalidtime";
+                return "invalid-time";
             case "failed-ip":
-                return "failedip";
+                return "failed-ip";
             case "failed-time":
-                return "failedtime";
+                return "failed-time";
             case "reverseaddress-ip":
-                return "reverseaddressip";
+                return "reverseaddress-ip";
             case "reverseaddress-time":
-                return "reverseaddresstime";
+                return "reverseaddress-time";
             case "user-ip":
-                return "userip";
+                return "user-ip";
             default:
                 throw new ParseArgumentException("Invalid type: " + type);
         }

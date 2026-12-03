@@ -24,6 +24,7 @@ public class SSHSearchDatabaseArguments {
     SSHSearchDatabaseArguments(String[] args) throws ParseArgumentException{
         String[] parts;
         String frequencyArg = null;
+        String typeArg = null;
         for (String arg : args) {
             parts = arg.split("=");
             if (parts.length != 2) {
@@ -32,7 +33,7 @@ public class SSHSearchDatabaseArguments {
 
             switch (parts[0]) {
                 case TYPE:
-                    this.type = ParseArgumentUtils.parseType(parts[1]);
+                    typeArg = ParseArgumentUtils.parseType(parts[1]);
                     break;
                 case DATABASE_PATH:
                     parseDatabasePath(parts[1]);
@@ -45,9 +46,13 @@ public class SSHSearchDatabaseArguments {
             }
         }
 
-        if (type == null) {
+        if (typeArg == null) {
             throw new ParseArgumentException("Missing required argument: " + TYPE);
+        } else {
+            this.type = typeArg.replace("-", "");
         }
+
+
         if (databasePath == null) {
             throw new ParseArgumentException("Missing required argument: " + DATABASE_PATH);
         }
