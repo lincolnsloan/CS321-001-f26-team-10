@@ -43,7 +43,7 @@ public class SSHSearchBTreeArguments
         return degree;
     }
 
-    public String getBtreeFile()
+    public String getBTreeFile()
     {
         return btreeFile;
     }
