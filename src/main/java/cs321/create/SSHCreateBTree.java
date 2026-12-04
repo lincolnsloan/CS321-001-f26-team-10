@@ -11,12 +11,7 @@ import cs321.common.ParseArgumentException;
 /**
  * The driver class for building a BTree representation of an SSH Log file.
  *
- * Argument parsing is issue #12. This class calls parseArguments and then
- * these SSHCreateBTreeArguments getters, which #12 still has to add:
- * getUseCache, getDegree, getSSHFileName, getTreeType, getCacheSize, getDebugLevel.
- * The --database value is ignored here.
- *
- * @author Lincoln
+ * @author Lincoln, MichaelR25
  */
 public class SSHCreateBTree {
 
@@ -60,6 +55,10 @@ public class SSHCreateBTree {
             try (PrintWriter out = new PrintWriter(dumpFileName)) {
                 btree.dumpToFile(out);
             }
+        }
+
+        if(arguments.getDatabase()) {
+            btree.dumpToDatabase("SSHLogDB.db", arguments.getTreeType());
         }
     }
 

@@ -7,6 +7,11 @@ import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 
 public class BTree implements BTreeInterface
@@ -415,8 +420,37 @@ public class BTree implements BTreeInterface
 
     @Override
     public void dumpToDatabase(String dbName, String tableName) throws IOException {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'dumpToDatabase'");
+        tableName = tableName.replace("-", "");
+        String insertQuery = "INSERT INTO " + tableName + " (key, frequency) VALUES (?, ?)";
+        Connection connection = null;
+        openFile();
+        try {
+            connection = DriverManager.getConnection("jdbc:sqlite:" + dbName);
+            Statement statement = connection.createStatement();
+
+            statement.setQueryTimeout(15);
+            statement.executeUpdate("DROP TABLE IF EXISTS " + tableName);
+            statement.executeUpdate("CREATE TABLE IF NOT EXISTS " + tableName + " (key TEXT, frequency INTEGER)");
+
+            connection.setAutoCommit(false);
+            PreparedStatement preparedStatement = connection.prepareStatement(insertQuery);
+            if (root != null) {
+                dumpNodeToDatabase(root, preparedStatement);
+            }
+            preparedStatement.executeBatch();
+            connection.commit();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            closeFile();
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
     }
 
     @Override
@@ -429,6 +463,24 @@ public class BTree implements BTreeInterface
             return searchNode(root, key);
         } finally {
             closeFile();
+        }
+    }
+
+    private void dumpNodeToDatabase(BTreeNode node, PreparedStatement preparedStatement) throws IOException, SQLException {
+        if (node == null) {
+            return;
+        }
+        for (int i = 0; i < node.getNumKeys(); i++) {
+            if (!node.isLeaf()) {
+                dumpNodeToDatabase(diskRead(node.getChild(i)), preparedStatement);
+            }
+            TreeObject obj = node.getKey(i);
+            preparedStatement.setString(1, obj.getKey());
+            preparedStatement.setLong(2, obj.getCount());
+            preparedStatement.addBatch();
+        }
+        if (!node.isLeaf()) {
+            dumpNodeToDatabase(diskRead(node.getChild(node.getNumKeys())), preparedStatement);
         }
     }
 
