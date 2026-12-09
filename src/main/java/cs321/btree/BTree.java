@@ -33,6 +33,7 @@ public class BTree implements BTreeInterface
 
     private boolean useCache;
     private int cacheSize;
+    private Cache<Long, BTreeNode> cache;
 
     /* Constructor for creating a new BTree */
     public BTree(String filename) throws BTreeException {
@@ -50,6 +51,8 @@ public class BTree implements BTreeInterface
         this.file = new File(filename);
         this.useCache = useCache;
         this.cacheSize = cacheSize;
+        // --cache=0 means no cache object at all, so behavior is unchanged
+        this.cache = (useCache && cacheSize > 0) ? new Cache<Long, BTreeNode>(cacheSize) : null;
 
         if (degree == 0) {
             this.degree = 100;
@@ -111,6 +114,13 @@ public class BTree implements BTreeInterface
             return null;
         }
 
+        if (cache != null) {
+            BTreeNode cached = cache.get(diskAddress);
+            if (cached != null) {
+                return cached;
+            }
+        }
+
         fileChannel.position(diskAddress);
 
         BTreeNode temp = new BTreeNode(degree, true);
@@ -157,6 +167,9 @@ public class BTree implements BTreeInterface
             node.setChild(i, childAddress);
         }
 
+        if (cache != null) {
+            cache.add(node);
+        }
         return node;
     }
 
@@ -203,6 +216,13 @@ public class BTree implements BTreeInterface
         buffer.flip();
         while (buffer.hasRemaining()) {
             fileChannel.write(buffer);
+        }
+
+        // write-through: the disk copy is always current, cache just avoids re-reads
+        if (cache != null) {
+            // this cache's add() does not replace, so drop any old entry first
+            cache.remove(node.getAddress());
+            cache.add(node);
         }
     }
 

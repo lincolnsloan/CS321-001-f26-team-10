@@ -11,7 +11,7 @@ import cs321.common.ParseArgumentException;
 /**
  * The driver class for building a BTree representation of an SSH Log file.
  *
- * @author Lincoln, MichaelR25
+ * @author Lincoln, MichaelR25, Gavin Dombrowsky
  */
 public class SSHCreateBTree {
 
@@ -31,6 +31,14 @@ public class SSHCreateBTree {
         if (arguments == null) {
             printUsageAndExit("Unable to parse arguments");
             return;
+        }
+
+        if (arguments.getUseCache()) {
+            int cacheSize = arguments.getCacheSize();
+            if (cacheSize < 100 || cacheSize > 10000) {
+                printUsageAndExit("--cache-size must be between 100 and 10000 (inclusive) when --cache=1");
+                return;
+            }
         }
 
         String sshFile = arguments.getSSHFileName();

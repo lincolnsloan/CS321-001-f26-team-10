@@ -5,7 +5,7 @@ package cs321.btree;
  * Keys are stored in a 0-based array of length 2t - 1.
  * Child pointers are disk byte offsets in a 0-based array of length 2t.
  */
-public class BTreeNode {
+public class BTreeNode implements KeyInterface<Long> {
     int degree;
     TreeObject[] keys;
     long[] children;
@@ -18,7 +18,7 @@ public class BTreeNode {
      * The new node has no keys. Every child offset starts at 0.
      *
      * @param degree minimum degree t; must be at least 2
-     * @param leaf true when this node has no children
+     * @param leaf   true when this node has no children
      * @throws IllegalArgumentException when degree is less than 2
      */
     public BTreeNode(int degree, boolean leaf) {
@@ -61,8 +61,8 @@ public class BTreeNode {
      */
     public int getNodeDiskSize() {
         return 1 + Integer.BYTES
-            + keys.length * TreeObject.BYTES
-            + children.length * Long.BYTES;
+                + keys.length * TreeObject.BYTES
+                + children.length * Long.BYTES;
     }
 
     /**
@@ -98,7 +98,7 @@ public class BTreeNode {
     public void setNumKeys(int numKeys) {
         if (numKeys < 0 || numKeys > keys.length) {
             throw new IllegalArgumentException(
-                "numKeys must be from 0 through " + keys.length);
+                    "numKeys must be from 0 through " + keys.length);
         }
         this.numKeys = numKeys;
     }
@@ -116,7 +116,7 @@ public class BTreeNode {
      * Store a key at a 0-based index.
      *
      * @param index 0-based key index, from 0 through 2t - 2
-     * @param key key and frequency to store
+     * @param key   key and frequency to store
      * @throws IndexOutOfBoundsException when index is outside the key array
      */
     public void setKey(int index, TreeObject key) {
@@ -135,11 +135,16 @@ public class BTreeNode {
     /**
      * Store a child pointer as a disk byte offset.
      *
-     * @param index 0-based child index, from 0 through 2t - 1
+     * @param index  0-based child index, from 0 through 2t - 1
      * @param offset byte offset of the child node, or 0 when the slot is empty
      * @throws IndexOutOfBoundsException when index is outside the child array
      */
     public void setChild(int index, long offset) {
         children[index] = offset;
+    }
+
+    @Override
+    public Long getKey() {
+        return address;
     }
 }
