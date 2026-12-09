@@ -14,6 +14,25 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 
+/**
+ * A disk-based B-Tree that stores {@link TreeObject} keys and their frequencies
+ * in a binary file using {@link java.io.RandomAccessFile} and
+ * {@link java.nio.channels.FileChannel}. Each {@link BTreeNode} is written to
+ * disk as one fixed-size record, and child pointers are stored as byte offsets.
+ *
+ * <p>The root node is kept in memory while the tree is in use. Inserting a key
+ * that already exists increments its frequency instead of adding a duplicate.
+ * The tree supports insertion, search, an in-order dump to a text file, and an
+ * in-order dump to an SQLite table.</p>
+ *
+ * <p>An optional cache of recently used nodes (the Project 1 {@link Cache}) can
+ * be enabled through the constructor. The cache is write-through, so the file
+ * on disk always holds the current data, and a tree built with the cache on is
+ * identical to one built with it off.</p>
+ *
+ * @author Gavin Dombrowsky
+ */
+
 public class BTree implements BTreeInterface
 {
     private String filename;
