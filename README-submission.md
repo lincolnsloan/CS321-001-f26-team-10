@@ -17,6 +17,18 @@ How many of the database query files results matched (using the check-db-search.
 
 # AWS Notes
 Brief reflection on your experience with running your code on AWS.
+Running the instance of AWS of the project went well, I was able to clone the code to the instance and run the commands.
+Some of the issues I encountered was the cache was not passing the tests because I did not correctly implement the cache to Btree and SSHCreateBTree.
+After copying my Cache.java, KeyInterface.java, and CacheInterface.java and doing the needed changing for Btree and SSHCreateBTree and reruning the commands
+from the README, it passed all the 9 dump file tests.
+
+![AWS console showing the running EC2 instance](image.png)
+![AWS console running the command](image-1.png)
+![AWS console running the command2](image-2.png)
+![AWS console running the command3](image-3.png)
+![AWS console running the command4](image-4.png)
+![AWS console running the command4](image-5.png)
+![AWS console running the command5](image-6.png)
 
 # Reflection
 
@@ -29,7 +41,13 @@ their experience with the project, including what they learned, what they found 
 they overcame those challenges.
 
 ## AI Usage
-## Reflection (Team member name: )
+## Reflection (Team member name: Gavin Dombrowsky)
+    This project showed me how the data structure works and how it works on the disk. Creating the Btree showed me how to use the node records, the byte offsets as pointers, and how the root was held in memory. The Btree file helped me to understand how read and write holding the root in memory and not just objects in the RAM. In this project I helped create BTree, the constructors, making sure BTree passed all the needed tests, making the AWS instance and running the commands to run the project. 
+
+    I also learned on how to use the test scripts and making sure that it passed the create-btree.sh and the check-dump-files.sh. I made sure to run this commands on the AWS instance and making sure all the tests past on a linux distribution. This project helped to work within a group setting and creating equal work, making sure to communicate in a group setting, and using a scrum to divide tasks between a group. 
+
+    I used Claude for any troubleshooting issues and errors in the code to help me understand error codes to fix the issues in my code. 
+    
 ## Reflection (Team member name: )
 ## Reflection (Team member name: )
 
