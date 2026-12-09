@@ -5,15 +5,98 @@
 |-----------|------------|------------------|
 | Dombrowsky| Gavin      | gavindombrowsky  |
 | Sloan     | Lincoln    | lincolnsloan     |
-| Rangel       | Michael        | MichaelR25              |
+| Rangel    | Michael    | MichaelR25       |
 
 # Test Results
 How many of the dumpfiles matched (using the check-dump-files.sh script)?
+```
+./check-dump-files.sh 
+
+Checking your dump files against sample dump files...
+
+
+Test type accepted-ip:  PASSED!
+
+Test type accepted-time:  PASSED!
+
+Test type invalid-ip:  PASSED!
+
+Test type invalid-time:  PASSED!
+
+Test type failed-ip:  PASSED!
+
+Test type failed-time:  PASSED!
+
+Test type reverseaddress-ip:  PASSED!
+
+Test type reverseaddress-time:  PASSED!
+
+Test type user-ip:  PASSED!
+```
 
 How many of the btree query files results matched (using the check-btree-search.sh script)?
+```
+./check-btree-search.sh 
 
+Test QUERY-accepted-ip.txt:   PASSED!
+
+Test QUERY-accepted-time.txt:   PASSED!
+
+Test QUERY-invalid-ip.txt:   PASSED!
+
+Test QUERY-invalid-time.txt:   PASSED!
+
+Test QUERY-failed-ip.txt:   PASSED!
+
+Test QUERY-failed-time.txt:   PASSED!
+
+Test QUERY-reverseaddress-ip.txt:   PASSED!
+
+Test QUERY-reverseaddress-time.txt:   PASSED!
+
+Test QUERY-user-ip.txt:   PASSED!
+
+
+Test top 25 frequencies on QUERY-accepted-ip.txt:  PASSED!
+
+Test top 25 frequencies on QUERY-accepted-time.txt:  PASSED!
+
+Test top 25 frequencies on QUERY-invalid-ip.txt:  PASSED!
+
+Test top 25 frequencies on QUERY-invalid-time.txt:  PASSED!
+
+Test top 25 frequencies on QUERY-failed-ip.txt:  PASSED!
+
+Test top 25 frequencies on QUERY-failed-time.txt:  PASSED!
+
+Test top 25 frequencies on QUERY-reverseaddress-ip.txt:  PASSED!
+
+Test top 25 frequencies on QUERY-reverseaddress-time.txt:  PASSED!
+
+Test top 25 frequencies on QUERY-user-ip.txt:  PASSED!
+```
 How many of the database query files results matched (using the check-db-search.sh script)?
+```
+./check-db-search.sh 
 
+Test DB-QUERY-accepted-ip.txt:  PASSED!
+
+Test DB-QUERY-accepted-time.txt:  PASSED!
+
+Test DB-QUERY-invalid-ip.txt:  PASSED!
+
+Test DB-QUERY-invalid-time.txt:  PASSED!
+
+Test DB-QUERY-failed-ip.txt:  PASSED!
+
+Test DB-QUERY-failed-time.txt:  PASSED!
+
+Test DB-QUERY-reverseaddress-ip.txt:  PASSED!
+
+Test DB-QUERY-reverseaddress-time.txt:  PASSED!
+
+Test DB-QUERY-user-ip.txt:  PASSED!
+```
 
 # AWS Notes
 Brief reflection on your experience with running your code on AWS.
@@ -22,13 +105,13 @@ Some of the issues I encountered was the cache was not passing the tests because
 After copying my Cache.java, KeyInterface.java, and CacheInterface.java and doing the needed changing for Btree and SSHCreateBTree and reruning the commands
 from the README, it passed all the 9 dump file tests.
 
-![AWS console showing the running EC2 instance](image.png)
-![AWS console running the command](image-1.png)
-![AWS console running the command2](image-2.png)
-![AWS console running the command3](image-3.png)
-![AWS console running the command4](image-4.png)
-![AWS console running the command4](image-5.png)
-![AWS console running the command5](image-6.png)
+![AWS console showing the running EC2 instance](images/image.png)
+![AWS console running the command](images/image-1.png)
+![AWS console running the command2](images/image-2.png)
+![AWS console running the command3](images/image-3.png)
+![AWS console running the command4](images/image-4.png)
+![AWS console running the command4](images/image-5.png)
+![AWS console running the command5](images/image-6.png)
 
 # Reflection
 
@@ -49,7 +132,10 @@ they overcame those challenges.
     I used Claude for any troubleshooting issues and errors in the code to help me understand error codes to fix the issues in my code. 
     
 ## Reflection (Team member name: )
-## Reflection (Team member name: )
+## Reflection (Team member name: Michael Rangel)
+    This project
+
+    I used Gemini Neon/Pro for this project to aid with debugging and catching bugs early before they became an issue. I also used Gemini to help refresh my memory when it came to parsing command line arguments. It was especially useful when learning the SQLite library. I was able to quickly learn and use the library thanks to Gemini
 
 # Additional Notes
 TBD

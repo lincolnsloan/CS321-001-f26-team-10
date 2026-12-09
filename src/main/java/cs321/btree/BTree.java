@@ -479,14 +479,14 @@ public class BTree implements BTreeInterface
             preparedStatement.executeBatch();
             connection.commit();
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IOException("SQL error: " + e.getMessage(), e);
         } finally {
             closeFile();
             if (connection != null) {
                 try {
                     connection.close();
                 } catch (SQLException e) {
-                    e.printStackTrace();
+                    throw new IOException("SQL error: " + e.getMessage(), e);
                 }
             }
         }

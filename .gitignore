@@ -24,8 +24,9 @@ SSH*btree*
 dumps/dump-*
 
 # Test files
-test.db
+*.db
 output/*
 results/*
 file.*
 dump*
+diff.log
