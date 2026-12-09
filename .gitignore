@@ -30,3 +30,5 @@ results/*
 file.*
 dump*
 diff.log
+SSH_log_raw.txt
+*test.txt

@@ -133,7 +133,7 @@ they overcame those challenges.
     
 ## Reflection (Team member name: )
 ## Reflection (Team member name: Michael Rangel)
-    This project
+    This project was pretty difficult, however it was also pretty fun. This was my first time programming in a group setting, which turned out to be a very valuable experience. I learned the importance of communicating between teammates and the importance of setting goals/project boards. Additionally, through this project I learned how a btree data structure works in practice, unlike the typical assignment that simply tests functionallity. Seeing all the different subsystems come together to make a full program was extremely satisfying and was fun to work on.
 
     I used Gemini Neon/Pro for this project to aid with debugging and catching bugs early before they became an issue. I also used Gemini to help refresh my memory when it came to parsing command line arguments. It was especially useful when learning the SQLite library. I was able to quickly learn and use the library thanks to Gemini
 
