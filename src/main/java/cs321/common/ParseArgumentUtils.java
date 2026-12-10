@@ -1,5 +1,10 @@
 package cs321.common;
 
+/**
+ * Utility class for parsing and validating command line arguments.
+ * ParseArgumentUtils
+ * @author MichaelR25
+ */
 public class ParseArgumentUtils
 {
     /**

@@ -70,8 +70,6 @@ public class SSHSearchDatabase
      * @param databasePath the path to the SQLite database file
      * @param tableName the name of the table to search
      * @param frequency the number of top entries to retrieve
-     * 
-     * @author MichaelR25
      */
     private static void searchDatabase(String databasePath, String tableName, int frequency) {
         Connection connection = null;
@@ -103,7 +101,6 @@ public class SSHSearchDatabase
     /**
      * Creates a test SQLite database with a table named "acceptedip" and inserts test data.
      * @param databasePath the path to the SQLite database file
-     * @author MichaelR25
      */
     private static void createTestDatabase(String databasePath) {
         String insertQuery = "INSERT INTO acceptedip (key, frequency) VALUES (?, ?)";

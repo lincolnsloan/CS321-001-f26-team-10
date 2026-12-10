@@ -15,7 +15,7 @@ import cs321.common.ParseArgumentException;
 /**
  * The driver class for wrangling a raw SSH log file into a useful form.
  *
- * @author 
+ * @author MichaelR25
  */
 public class SSHDataWrangler {
 

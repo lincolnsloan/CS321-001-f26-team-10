@@ -505,6 +505,7 @@ public class BTree implements BTreeInterface
         }
     }
 
+    // Dumps the contents of a B-Tree node to the database using the provided PreparedStatement.
     private void dumpNodeToDatabase(BTreeNode node, PreparedStatement preparedStatement) throws IOException, SQLException {
         if (node == null) {
             return;
