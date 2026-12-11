@@ -122,6 +122,7 @@ public class SSHFileReader {
      */
     private static String buildKey(String treeType, String activity, String hourMinute,
             String fourth, String fifth) {
+        // Time keys use HH:MM only, because the regex captures group 2 without seconds.
         switch (treeType) {
             case "accepted-ip":
                 return activityField(activity, "Accepted", fifth);
@@ -136,6 +137,7 @@ public class SSHFileReader {
             case "invalid-time":
                 return activityField(activity, "Invalid", hourMinute);
             case "reverseaddress-ip":
+                // reverse lines: the IP is token 5. Address lines: the IP is token 4 (the fields are swapped).
                 if ("reverse".equals(activity)) {
                     return "reverse-" + fifth;
                 }
@@ -149,6 +151,7 @@ public class SSHFileReader {
                 }
                 return null;
             case "user-ip":
+                // Only Accepted, Failed, and Invalid lines. reverse and Address lines are skipped.
                 if ("Accepted".equals(activity) || "Failed".equals(activity)
                         || "Invalid".equals(activity)) {
                     return fourth + "-" + fifth;

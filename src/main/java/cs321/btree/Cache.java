@@ -7,7 +7,7 @@ import java.util.Iterator;
  * A generic Cache class implemented using a Java LinkedList.
  *
  * @param <K> the type of keys used to index values
- * @param <V> the type of mapped values, which must extend KeyInterface<K>
+ * @param <V> the type of mapped values, which must extend {@code KeyInterface<K>}
  *
  * @author Gavin Dombrowsky
  */
@@ -46,6 +46,7 @@ public class Cache<K, V extends KeyInterface<K>> implements CacheInterface<K, V>
             V current = iterator.next();
             if (current.getKey().equals(key)) {
                 cacheHits++;
+                // Move-to-front: the most recently used item stays at the front.
                 iterator.remove();
                 cacheList.addFirst(current);
                 return current;
@@ -65,6 +66,7 @@ public class Cache<K, V extends KeyInterface<K>> implements CacheInterface<K, V>
     public V add(V value) {
         cacheList.addFirst(value);
         if (cacheList.size() > capacity) {
+            // Evict the last item, which is the least recently used.
             return cacheList.removeLast();
         }
         return null;

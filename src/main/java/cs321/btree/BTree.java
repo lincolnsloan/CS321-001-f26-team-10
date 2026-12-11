@@ -54,25 +54,51 @@ public class BTree implements BTreeInterface
     private int cacheSize;
     private Cache<Long, BTreeNode> cache;
 
-    /* Constructor for creating a new BTree */
+    /**
+     * Constructor for creating a new BTree.
+     * Degree 0 is passed through, so the tree uses degree 100 internally, and the cache is off.
+     *
+     * @param filename path of the BTree file
+     * @throws BTreeException if the file cannot be created or opened
+     */
     public BTree(String filename) throws BTreeException {
         this(0, filename, false, 0);
     }
 
-    /* Constructor for creating a new BTree with a specified degree */
+    /**
+     * Constructor for creating a new BTree with a specified degree.
+     * A degree of 0 means the tree uses degree 100 internally. The cache is off.
+     *
+     * @param degree minimum degree, or 0 for degree 100
+     * @param filename path of the BTree file
+     * @throws BTreeException if the file cannot be created or opened
+     */
     public BTree(int degree, String filename) throws BTreeException {
         this(degree, filename, false, 0);
     }
 
-    /* Constructor for creating a new BTree with caching enabled */
+    /**
+     * Constructor for creating a new BTree with caching enabled.
+     * A degree of 0 means the tree uses degree 100 internally.
+     * The cache is created only when {@code useCache} is true and {@code cacheSize} is greater than 0.
+     * An existing non-empty file is reopened and its contents are kept; a missing or empty file gets a fresh root.
+     *
+     * @param degree minimum degree, or 0 for degree 100
+     * @param filename path of the BTree file
+     * @param useCache whether to cache recently used nodes
+     * @param cacheSize maximum number of cached nodes, used only when the cache is created
+     * @throws BTreeException if the file cannot be created or opened
+     */
     public BTree(int degree, String filename, boolean useCache, int cacheSize) throws BTreeException {
         this.filename = filename;
         this.file = new File(filename);
         this.useCache = useCache;
         this.cacheSize = cacheSize;
+        // Cache is created only when useCache is true and cacheSize > 0.
         // --cache=0 means no cache object at all, so behavior is unchanged
         this.cache = (useCache && cacheSize > 0) ? new Cache<Long, BTreeNode>(cacheSize) : null;
 
+        // Degree 0 means the tree uses degree 100 internally.
         if (degree == 0) {
             this.degree = 100;
         } else {
@@ -84,6 +110,8 @@ public class BTree implements BTreeInterface
                 file.createNewFile();
                 openFile();
 
+                // The metadata block is the first METADATA_SIZE (8) bytes and holds the root's
+                // byte offset. The first root node is placed immediately after that block.
                 nextDiskAddress = METADATA_SIZE;
                 rootAddress = nextDiskAddress;
 
@@ -100,6 +128,7 @@ public class BTree implements BTreeInterface
                 openFile();
                 readMetadata();
                 root = diskRead(rootAddress);
+                // Existing contents are kept. New nodes are appended at the end of the file.
                 nextDiskAddress = fileChannel.size();
             }
         } catch (IOException e) {
@@ -129,10 +158,12 @@ public class BTree implements BTreeInterface
     }
 
     private BTreeNode diskRead(long diskAddress) throws IOException {
+        // Child pointers are byte offsets. An address of 0 or less means there is no child.
         if (diskAddress <= 0) {
             return null;
         }
 
+        // Cache hit: the node comes from memory.
         if (cache != null) {
             BTreeNode cached = cache.get(diskAddress);
             if (cached != null) {
@@ -140,6 +171,9 @@ public class BTree implements BTreeInterface
             }
         }
 
+        // Cache miss. Record layout: 1 byte leaf flag (1 = leaf), 4-byte numKeys,
+        // then 2t - 1 key slots (each a 64-byte UTF-8 key, zero-padded, plus an 8-byte
+        // frequency), then 2t child offsets of 8 bytes each.
         fileChannel.position(diskAddress);
 
         BTreeNode temp = new BTreeNode(degree, true);
@@ -167,6 +201,7 @@ public class BTree implements BTreeInterface
             long frequency = buffer.getLong();
 
             if (i < numKeys) {
+                // On read, the key is cut at the first '\0' and trimmed.
                 String rawKey = new String(keyBytes, StandardCharsets.UTF_8);
                 int nullIdx = rawKey.indexOf('\0');
                 if (nullIdx >= 0) {
@@ -186,6 +221,7 @@ public class BTree implements BTreeInterface
             node.setChild(i, childAddress);
         }
 
+        // Cache miss: read from disk, then add the node to the cache.
         if (cache != null) {
             cache.add(node);
         }
@@ -197,6 +233,7 @@ public class BTree implements BTreeInterface
             return;
         }
 
+        // Same record layout as diskRead: leaf flag, numKeys, 2t - 1 key slots, then 2t child offsets.
         fileChannel.position(node.getAddress());
 
         int nodeByteSize = node.getNodeDiskSize();
@@ -246,6 +283,7 @@ public class BTree implements BTreeInterface
     }
 
     private void readMetadata() throws IOException {
+        // The metadata is the root offset stored at byte 0.
         fileChannel.position(0);
         ByteBuffer buffer = ByteBuffer.allocate(METADATA_SIZE);
         while (buffer.hasRemaining()) {
@@ -260,6 +298,7 @@ public class BTree implements BTreeInterface
     }
 
     private void writeMetadata() throws IOException {
+        // The metadata is the root offset stored at byte 0.
         fileChannel.position(0);
         ByteBuffer buffer = ByteBuffer.allocate(METADATA_SIZE);
         buffer.putLong(rootAddress);
@@ -269,26 +308,45 @@ public class BTree implements BTreeInterface
         }
     }
 
+    /**
+     * Returns how many distinct keys have been inserted through this object.
+     */
     @Override
     public long getSize() {
         return size;
     }
 
+    /**
+     * Returns the degree actually used (100 when 0 was passed).
+     */
     @Override
     public int getDegree() {
         return degree;
     }
 
+    /**
+     * Returns how many nodes this object has created.
+     */
     @Override
     public long getNumberOfNodes() {
         return numNodes;
     }
 
+    /**
+     * Returns the height tracked in memory by this object.
+     */
     @Override
     public int getHeight() {
         return height;
     }
 
+    /**
+     * Increments the frequency if the key already exists; otherwise inserts it
+     * with the B-Tree insertion algorithm.
+     *
+     * @param obj the key to insert, with its starting frequency
+     * @throws IOException if the tree file cannot be read or written
+     */
     @Override
     public void insert(TreeObject obj) throws IOException {
         openFile();
@@ -301,9 +359,12 @@ public class BTree implements BTreeInterface
 
     private void insertInternal(TreeObject obj) throws IOException {
         int found = findKey(root, obj);
+        // A duplicate key increments frequency instead of being inserted again.
         if (found >= 0) {
             root.getKey(found).incCount();
         } else if (isFull(root)) {
+            // The root is full, so it is split. The median key moves up into a new
+            // parent, and the new sibling is appended at nextDiskAddress.
             BTreeNode oldRoot = root;
             root = new BTreeNode(degree, false);
             root.setAddress(nextDiskAddress);
@@ -321,7 +382,9 @@ public class BTree implements BTreeInterface
         diskWrite(root);
     }
 
-    /* Split the full child at childIndex. parent is not full. */
+    /* Split the full child at childIndex. parent is not full.
+       The median key moves up into the parent. The new sibling is appended
+       at the end of the file (nextDiskAddress). */
     private void splitChild(BTreeNode parent, int childIndex) throws IOException {
         int t = degree;
         BTreeNode full = diskRead(parent.getChild(childIndex));
@@ -360,7 +423,8 @@ public class BTree implements BTreeInterface
         }
     }
 
-    /* Insert obj into node, which is not full. Called by insert(). */
+    /* Insert obj into node, which is not full. Called by insert().
+       If obj is already in this node, its frequency is incremented instead of inserting again. */
     private void insertNonFull(BTreeNode node, TreeObject obj) throws IOException {
         int found = findKey(node, obj);
         if (found >= 0) {
@@ -429,6 +493,12 @@ public class BTree implements BTreeInterface
         return node.getNumKeys() == 2 * degree - 1;
     }
 
+    /**
+     * Writes an in-order dump, one {@code key frequency} line per key.
+     *
+     * @param out destination for the dump
+     * @throws IOException if the tree file cannot be read
+     */
     @Override
     public void dumpToFile(PrintWriter out) throws IOException {
         openFile();
@@ -457,6 +527,15 @@ public class BTree implements BTreeInterface
         }
     }
 
+    /**
+     * Creates or replaces a table in the SQLite database and inserts every key.
+     * Hyphens are removed from the table name ({@code accepted-ip} becomes {@code acceptedip}),
+     * and all inserts are batched in one transaction.
+     *
+     * @param dbName path of the SQLite database
+     * @param tableName table to create or replace; {@code -} characters are stripped
+     * @throws IOException if the tree file or the database cannot be accessed
+     */
     @Override
     public void dumpToDatabase(String dbName, String tableName) throws IOException {
         tableName = tableName.replace("-", "");
@@ -492,6 +571,14 @@ public class BTree implements BTreeInterface
         }
     }
 
+    /**
+     * Returns the {@link TreeObject} for {@code key} (the key and its frequency),
+     * or {@code null} if the key is not in the tree.
+     *
+     * @param key the key to find
+     * @return the stored key and frequency, or {@code null} if not found
+     * @throws IOException if the tree file cannot be read
+     */
     @Override
     public TreeObject search(String key) throws IOException {
         if (key == null || root == null) {
@@ -553,6 +640,9 @@ public class BTree implements BTreeInterface
     /**
      * Returns every key in the tree in sorted order (in-order traversal).
      * Each key appears once; frequencies are not repeated.
+     *
+     * @return the keys in sorted order
+     * @throws IOException if the tree file cannot be read
      */
     public String[] getSortedKeyArray() throws IOException {
         ArrayList<String> keys = new ArrayList<>();
@@ -580,6 +670,11 @@ public class BTree implements BTreeInterface
         }
     }
 
+    /**
+     * Not implemented. This is the starter stub.
+     *
+     * @param key the key that would be deleted
+     */
     @Override
     public void delete(String key) {
         // TODO Auto-generated method stub

@@ -49,6 +49,7 @@ public class SSHSearchDatabaseArguments {
         if (typeArg == null) {
             throw new ParseArgumentException("Missing required argument: " + TYPE);
         } else {
+            // Table names drop the hyphen, so accepted-ip becomes acceptedip, matching BTree.dumpToDatabase.
             this.type = typeArg.replace("-", "");
         }
 
@@ -56,6 +57,7 @@ public class SSHSearchDatabaseArguments {
         if (databasePath == null) {
             throw new ParseArgumentException("Missing required argument: " + DATABASE_PATH);
         }
+        // --top-frequency is not required when --type=test.
         if (!type.equals("test")) {
             if (frequencyArg != null) {
                 this.frequency = ParseArgumentUtils.parseFrequency(frequencyArg);

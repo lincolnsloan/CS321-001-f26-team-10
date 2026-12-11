@@ -2,13 +2,17 @@ package cs321.common;
 
 /**
  * Utility class for parsing and validating command line arguments.
- * ParseArgumentUtils
  * @author MichaelR25
  */
 public class ParseArgumentUtils
 {
     /**
-     * Verifies if lowRangeInclusive <= argument <= highRangeInclusive
+     * Verifies if lowRangeInclusive &lt;= argument &lt;= highRangeInclusive
+     *
+     * @param argument value to check
+     * @param lowRangeInclusive lowest allowed value
+     * @param highRangeInclusive highest allowed value
+     * @throws ParseArgumentException if {@code argument} is outside the inclusive range
      */
     public static void verifyRanges(int argument, int lowRangeInclusive, int highRangeInclusive) throws ParseArgumentException
     {
@@ -17,6 +21,13 @@ public class ParseArgumentUtils
         }
     }
 
+    /**
+     * Parses an integer argument.
+     *
+     * @param argument the text to parse
+     * @return the integer value of {@code argument}
+     * @throws ParseArgumentException if {@code argument} is not an integer
+     */
     public static int convertStringToInt(String argument) throws ParseArgumentException
     {
         try {
@@ -29,6 +40,7 @@ public class ParseArgumentUtils
     /**
      * Parses the frequency argument
      * @param frequency the frequency argument
+     * @return the frequency, which is 10, 25, or 50
      * @throws ParseArgumentException if the frequency is invalid
      */
     public static int parseFrequency(String frequency) throws ParseArgumentException {
@@ -52,6 +64,7 @@ public class ParseArgumentUtils
     /**
      * Parses the type argument
      * @param type the type argument
+     * @return the type when it is one of the known tree types, including {@code test}
      * @throws ParseArgumentException if the type is invalid
      */
     public static String parseType(String type) throws ParseArgumentException {

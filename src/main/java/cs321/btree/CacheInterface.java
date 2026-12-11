@@ -1,7 +1,7 @@
 package cs321.btree;
 
 /**
- * A basic key-value cache contract. Implementations are expected to hold items 
+ * A basic key-value cache contract. Implementations are expected to hold items
  * whose values implement {@link KeyInterface} so keys can be extracted directly from values.
  *
  * @param <K> the key type used for lookups
@@ -19,7 +19,7 @@ public interface CacheInterface<K, V extends KeyInterface<K>> {
     public V get(K key);
 
     /**
-     * Adds an item to the cache. If the cache is full, the least recently used 
+     * Adds an item to the cache. If the cache is full, the least recently used
      * entry is kicked out to make room.
      *
      * @param value the item to store
@@ -41,7 +41,7 @@ public interface CacheInterface<K, V extends KeyInterface<K>> {
     public void clear();
 
     /**
-     * {@inheritDoc} 
+     * {@inheritDoc}
      */
     public String toString();
 }

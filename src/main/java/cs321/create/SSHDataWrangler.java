@@ -11,7 +11,6 @@ import java.util.regex.Pattern;
 
 import cs321.common.ParseArgumentException;
 
-
 /**
  * The driver class for wrangling a raw SSH log file into a useful form.
  *
@@ -19,9 +18,10 @@ import cs321.common.ParseArgumentException;
  */
 public class SSHDataWrangler {
 
-	private static String rawSSHFile = null;
-	private static String SSHFile = null;
+    private static String rawSSHFile = null;
+    private static String SSHFile = null;
 
+    // MONTHS converts a syslog abbreviation such as Dec into the wrangled M/D month number 12.
     private static final Map<String, String> MONTHS = Map.ofEntries(
     Map.entry("Jan", "1"), Map.entry("Feb", "2"), Map.entry("Mar", "3"),
     Map.entry("Apr", "4"), Map.entry("May", "5"), Map.entry("Jun", "6"),
@@ -29,6 +29,8 @@ public class SSHDataWrangler {
     Map.entry("Oct", "10"), Map.entry("Nov", "11"), Map.entry("Dec", "12")
     );
 
+    // HEADER matches the syslog prefix (Mon DD HH:MM:SS host sshd[pid]: message)
+    // and captures the month abbreviation, day, time, and message.
     private static final Pattern HEADER = Pattern.compile(
         "^([A-Z][a-z]{2})\\s+(\\d{1,2})\\s+(\\d{2}:\\d{2}:\\d{2})\\s+\\S+\\s+sshd\\[\\d+\\]:\\s+(.*)$"
     );
@@ -41,26 +43,29 @@ public class SSHDataWrangler {
     private static final Pattern ACCEPTED = Pattern.compile(
         "^Accepted \\S+ for (\\S+) from (\\S+)"
     );
+    // REVERSE: the hostname is optional. When it is missing, the output line has only the IP.
     private static final Pattern REVERSE = Pattern.compile(
         "^reverse mapping checking getaddrinfo for (?:(\\S+) )?\\[([^\\]]+)\\]"
     );
+    // ADDRESS matches "<IP> maps to <hostname>" and is written as "Address <IP> <hostname>".
     private static final Pattern ADDRESS = Pattern.compile(
     "^Address\\s+(\\S+)\\s+maps to\\s+([^,\\s]+)"
     );
 
     /**
      * Main driver of program.
-     * @param args
+     * @param args command-line arguments {@code --rawSSHFile} and {@code --SSHFile}
+     * @throws Exception if the log cannot be read or the wrangled file cannot be written
      */
-    public static void main(String[] args) throws Exception 
-	{
+    public static void main(String[] args) throws Exception
+    {
         try {
-            parseArguments(args);    
+            parseArguments(args);
         } catch (ParseArgumentException e) {
             printUsageAndExit(e.getMessage());
         }
         wrangleData();
-	}
+    }
 
     private static void wrangleData() throws IOException {
         try (BufferedReader reader = new BufferedReader(new FileReader(rawSSHFile));
@@ -73,6 +78,7 @@ public class SSHDataWrangler {
                     continue;
                 }
 
+                // Group 1 is the month abbreviation, turned into M/D with MONTHS. Group 3 is the time.
                 String month = MONTHS.get(h.group(1));
                 String day = h.group(2);
                 String timestamp = month + "/" + day + " " + h.group(3);
@@ -89,11 +95,15 @@ public class SSHDataWrangler {
 
     private static String parseMessage(String timestamp, String msg) {
         Matcher m;
+        // Failed is checked before Invalid because "Failed password for invalid user ..."
+        // contains both phrases.
         if ((m = FAILED.matcher(msg)).find()) {
+            // Removes a leading "user" from the captured username when something follows it.
             String user = m.group(1).replaceFirst("^user(?=.+)", "");
             return timestamp + " Failed " + user + " " + m.group(2);
         }
         if ((m = INVALID.matcher(msg)).find()) {
+            // Removes a leading "user" from the captured username when something follows it.
             String user = m.group(1).replaceFirst("^user(?=.+)", "");
             return timestamp + " Invalid " + user + " " + m.group(2);
         }
@@ -101,26 +111,28 @@ public class SSHDataWrangler {
             return timestamp + " Accepted " + m.group(1) + " " + m.group(2);
         }
         if ((m = REVERSE.matcher(msg)).find()) {
+            // The hostname (group 1) is optional. When it is missing, the line has only the IP.
             if (m.group(1) != null && !m.group(1).isEmpty()) {
                 return timestamp + " reverse " + m.group(1) + " " + m.group(2);
             }
             return timestamp + " reverse " + m.group(2);
         }
         if ((m = ADDRESS.matcher(msg)).find()) {
+            // "<IP> maps to <hostname>" becomes "Address <IP> <hostname>".
             return timestamp + " Address " + m.group(1) + " " + m.group(2);
         }
         return null;
     }
 
-
     /**
      * Process command line arguments.
      * @param args  The command line arguments passed to the main method.
+     * @throws ParseArgumentException if an argument is missing or invalid
      */
     public static void parseArguments(String[] args) throws ParseArgumentException
     {
         rawSSHFile = null;
-        SSHFile = null; 
+        SSHFile = null;
         if (args == null || args.length == 0) {
             throw new ParseArgumentException("No arguments provided.");
         }
@@ -155,18 +167,16 @@ public class SSHDataWrangler {
         }
     }
 
-
-
-	/** 
-	 * Print usage message and exit.
-	 * @param errorMessage the error message for proper usage
-	 */
-	private static void printUsageAndExit(String errorMessage)
+    /**
+     * Print usage message and exit.
+     * @param errorMessage the error message for proper usage
+     */
+    private static void printUsageAndExit(String errorMessage)
     {
         System.out.println("Error: " + errorMessage);
         System.out.println("Usage: java cs321.create.SSHDataWrangler --rawSSHFile=<raw-ssh-file>"
                             + " --SSHFile=<ssh-file>");
         System.exit(1);
-	}
+    }
 
 }

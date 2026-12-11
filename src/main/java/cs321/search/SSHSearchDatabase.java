@@ -16,6 +16,7 @@ import cs321.common.ParseArgumentException;
  */
 public class SSHSearchDatabase
 {
+    // The 25-entry test table from README section 7.1.
     private static final Object[][] TEST_DATA = {
         {"Accepted-111.222.107.90", 25},
         {"Accepted-112.96.173.55", 3},
@@ -44,6 +45,13 @@ public class SSHSearchDatabase
         {"Accepted-137.189.241.19", 2}
     };
 
+    /**
+     * Parses arguments. With {@code --type=test}, builds the test database.
+     * Otherwise prints the top N keys from the table for the given type.
+     *
+     * @param args command-line arguments
+     * @throws ParseArgumentException if the arguments are invalid
+     */
     public static void main(String[] args) throws ParseArgumentException
     {
         SSHSearchDatabaseArguments arguments;
@@ -73,6 +81,7 @@ public class SSHSearchDatabase
      */
     private static void searchDatabase(String databasePath, String tableName, int frequency) {
         Connection connection = null;
+        // Frequency descending, then key ascending, limited to the top N rows.
         String query = "SELECT key, frequency FROM " + tableName + " ORDER BY frequency DESC, key ASC LIMIT ?";
         try {
             connection = DriverManager.getConnection("jdbc:sqlite:" + databasePath);

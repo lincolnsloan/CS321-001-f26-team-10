@@ -3,7 +3,10 @@ package cs321.search;
 import cs321.common.ParseArgumentException;
 import cs321.common.ParseArgumentUtils;
 
-
+/**
+ * Parsed command-line arguments for {@link SSHSearchBTree}.
+ * Each argument is {@code --name=value}. {@code --top-frequency} is optional.
+ */
 public class SSHSearchBTreeArguments
 {
     private final static String USE_CACHE = "--cache";
@@ -22,6 +25,17 @@ public class SSHSearchBTreeArguments
     private final int topFrequency;
     private final int debugLevel;
 
+    /**
+     * Stores arguments that {@link #parseArguments} has already checked.
+     *
+     * @param useCache whether the node cache is enabled
+     * @param degree BTree degree, or 0 for the optimum degree
+     * @param btreeFile path of the BTree file to search
+     * @param queryFile path of the query file, one key per line
+     * @param cacheSize cache capacity, used when the cache is on
+     * @param topFrequency 10, 25, or 50, or 0 when top-N mode is off
+     * @param debugLevel debug level, 0 or 1
+     */
     public SSHSearchBTreeArguments(boolean useCache, int degree, String btreeFile, String queryFile, int cacheSize, int topFrequency, int debugLevel)
     {
         this.useCache = useCache;
@@ -33,41 +47,86 @@ public class SSHSearchBTreeArguments
         this.debugLevel = debugLevel;
     }
 
+    /**
+     * Returns whether the node cache is enabled.
+     *
+     * @return true when the node cache is enabled
+     */
     public boolean getUseCache()
     {
         return useCache;
     }
 
+    /**
+     * Returns the degree the user typed.
+     *
+     * @return the degree the user typed, including 0 for the optimum degree
+     */
     public int getDegree()
     {
         return degree;
     }
 
+    /**
+     * Returns the path of the BTree file to search.
+     *
+     * @return path of the BTree file to search
+     */
     public String getBTreeFile()
     {
         return btreeFile;
     }
 
+    /**
+     * Returns the path of the query file.
+     *
+     * @return path of the query file
+     */
     public String getQueryFile()
     {
         return queryFile;
     }
 
+    /**
+     * Returns the cache capacity.
+     *
+     * @return the cache capacity, used when the cache is on
+     */
     public int getCacheSize()
     {
         return cacheSize;
     }
 
+    /**
+     * Returns the top-frequency limit.
+     *
+     * @return 10, 25, or 50 for top-N mode, or 0 when each query key is printed as it is found
+     */
     public int getTopFrequency()
     {
         return topFrequency;
     }
 
+    /**
+     * Returns the debug level.
+     *
+     * @return the debug level, 0 or 1
+     */
     public int getDebugLevel()
     {
         return debugLevel;
     }
 
+    /**
+     * Parses {@code --name=value} arguments for SSHSearchBTree.
+     * Required arguments are {@code --cache}, {@code --degree}, {@code --btree-file},
+     * and {@code --query-file}. {@code --top-frequency}, {@code --cache-size}, and
+     * {@code --debug} are optional. Invalid or missing arguments throw {@link ParseArgumentException}.
+     *
+     * @param args command-line arguments
+     * @return the parsed arguments
+     * @throws ParseArgumentException if an argument is missing or invalid
+     */
     public static SSHSearchBTreeArguments parseArguments(String[] args) throws ParseArgumentException
     {
         if (args == null || args.length == 0) {
@@ -89,6 +148,7 @@ public class SSHSearchBTreeArguments
         String parts[];
 
         for (String arg : args) {
+            // Each argument must be --name=value, split on the first '='.
             parts = arg.split("=", 2);
             if (parts.length != 2) {
                 throw new ParseArgumentException("Invalid argument format: " + arg);
@@ -106,7 +166,7 @@ public class SSHSearchBTreeArguments
                     hasCacheArg = true;
                     break;
                 case DEGREE:
-                    // Parse the degree value
+                    // Degree 0 is allowed and means optimum degree. Degree 1 and negative degrees are rejected.
                     degree = ParseArgumentUtils.convertStringToInt(parts[1]);
                     if (degree < 0 || degree == 1) {
                         throw new ParseArgumentException("Invalid degree value: " + degree);
@@ -125,6 +185,7 @@ public class SSHSearchBTreeArguments
                     cacheSize = ParseArgumentUtils.convertStringToInt(parts[1]);
                     break;
                 case FREQUENCY:
+                    // Optional. Only 10, 25, and 50 are accepted.
                     topFrequency = ParseArgumentUtils.parseFrequency(parts[1]);
                     break;
                 case DEBUG:
@@ -141,6 +202,7 @@ public class SSHSearchBTreeArguments
         if (!hasCacheArg) {
             throw new ParseArgumentException("Missing required argument: " + USE_CACHE);
         } else if (useCache == 1) {
+            // Cache size is range-checked only when the cache is on.
             ParseArgumentUtils.verifyRanges(cacheSize, 100, 10000);
         }
 
@@ -160,6 +222,11 @@ public class SSHSearchBTreeArguments
         return new SSHSearchBTreeArguments(useCache == 1, degree, btreeFile, queryFile, cacheSize, topFrequency, debugLevel);
     }
 
+    /**
+     * Returns a readable summary of these arguments.
+     *
+     * @return a readable summary of these arguments
+     */
     @Override
     public String toString()
     {

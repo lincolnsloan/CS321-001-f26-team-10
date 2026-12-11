@@ -32,6 +32,7 @@ public class SSHCreateBTreeArguments
      * command line arguments and tests their validity.
      *
      * @param useCache boolean for using cache or not
+     * @param database whether to write the SQLite database
      * @param degree degree for BTree
      * @param SSHFileName String of filename
      * @param treeType type of tree
@@ -49,41 +50,86 @@ public class SSHCreateBTreeArguments
         this.debugLevel = debugLevel;
     }
 
+    /**
+     * Returns the path of the wrangled SSH log.
+     *
+     * @return path of the wrangled SSH log
+     */
     public String getSSHFileName()
     {
         return SSHFileName;
     }
 
+    /**
+     * Returns whether the node cache is enabled.
+     *
+     * @return true when the node cache is enabled
+     */
     public boolean getUseCache()
     {
         return useCache;
     }
 
+    /**
+     * Returns the degree the user typed.
+     *
+     * @return the degree the user typed, including 0 for the optimum degree
+     */
     public int getDegree()
     {
         return degree;
     }
 
+    /**
+     * Returns the tree type.
+     *
+     * @return the tree type, such as {@code accepted-ip}
+     */
     public String getTreeType()
     {
         return treeType;
     }
 
+    /**
+     * Returns the cache capacity.
+     *
+     * @return the cache capacity, used when the cache is on
+     */
     public int getCacheSize()
     {
         return cacheSize;
     }
 
+    /**
+     * Returns the debug level.
+     *
+     * @return the debug level, 0 or 1
+     */
     public int getDebugLevel()
     {
         return debugLevel;
     }
 
+    /**
+     * Returns whether the tree should be written to the SQLite database.
+     *
+     * @return true when the tree should be written to the SQLite database
+     */
     public boolean getDatabase()
     {
         return database;
     }
 
+    /**
+     * Parses {@code --name=value} arguments for SSHCreateBTree.
+     * Expected arguments are {@code --cache}, {@code --degree}, {@code --sshFile},
+     * {@code --type}, and {@code --database}. {@code --cache-size} and {@code --debug} are optional.
+     * Invalid or missing arguments throw {@link ParseArgumentException}.
+     *
+     * @param args command-line arguments
+     * @return the parsed arguments
+     * @throws ParseArgumentException if an argument is missing or invalid
+     */
     public static SSHCreateBTreeArguments parseArguments(String[] args) throws ParseArgumentException
     {
         if (args == null || args.length == 0) {
@@ -106,6 +152,7 @@ public class SSHCreateBTreeArguments
         String[] parts;
         
         for (String arg : args) {
+            // Each argument must be --name=value, split on the first '='.
             parts = arg.split("=", 2);
             if (parts.length != 2) {
                 throw new ParseArgumentException("Invalid argument format: " + arg);
@@ -124,6 +171,7 @@ public class SSHCreateBTreeArguments
                     hasCacheArg = true;
                     break;
                 case DEGREE:
+                    // Degree 0 is allowed and means optimum degree. Degree 1 and negative degrees are rejected.
                     degree = ParseArgumentUtils.convertStringToInt(parts[1]);
                     if (degree < 0 || degree == 1) {
                         throw new ParseArgumentException("Invalid degree: " + degree);
@@ -170,6 +218,7 @@ public class SSHCreateBTreeArguments
             throw new ParseArgumentException("Tree type must be specified.");
         }
 
+        // "test" is a valid type only for SSHSearchDatabase, so it is rejected here.
         if (treeType.equals("test")) {
             throw new ParseArgumentException("Invalid type: " + treeType);
         }
@@ -181,12 +230,18 @@ public class SSHCreateBTreeArguments
         if (!hasCacheArg) {
             throw new ParseArgumentException("Cache must be specified.");
         } else if (useCache == 1) {
+            // --cache-size is range-checked only when --cache=1.
             ParseArgumentUtils.verifyRanges(cacheSize, 100, 10000);
         }
 
         return new SSHCreateBTreeArguments(useCache == 1, useDatabase, degree, SSHFileName, treeType, cacheSize, debugLevel);
     }
 
+    /**
+     * Returns a readable summary of these arguments.
+     *
+     * @return a readable summary of these arguments
+     */
     @Override
     public String toString()
     {

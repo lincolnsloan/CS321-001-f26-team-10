@@ -19,6 +19,7 @@ public class SSHCreateBTree {
      * Build one BTree file from a wrangled SSH log, and a dump file when debug is 1.
      *
      * @param args command-line arguments
+     * @throws Exception if the log cannot be read or the tree cannot be written
      */
     public static void main(String[] args) throws Exception {
         SSHCreateBTreeArguments arguments;
@@ -33,6 +34,7 @@ public class SSHCreateBTree {
             return;
         }
 
+        // Repeats the check in the argument parser: 100 to 10000 when the cache is on.
         if (arguments.getUseCache()) {
             int cacheSize = arguments.getCacheSize();
             if (cacheSize < 100 || cacheSize > 10000) {
@@ -44,8 +46,11 @@ public class SSHCreateBTree {
         String sshFile = arguments.getSSHFileName();
         String treeType = arguments.getTreeType();
         int degree = arguments.getDegree();
+        // <ssh-file-base-name>.ssh.btree.<type>.<degree> in the current folder.
+        // The degree in the name is the value the user typed, so --degree=0 stays ".0".
         String btreeFileName = new File(sshFile).getName() + ".ssh.btree." + treeType + "." + degree;
 
+        // Delete an existing file so a rerun does not insert on top of old keys and double frequencies.
         File btreeFile = new File(btreeFileName);
         if (btreeFile.exists() && !btreeFile.delete()) {
             System.err.println("Could not replace existing BTree file: " + btreeFileName);
@@ -58,6 +63,7 @@ public class SSHCreateBTree {
             btree.insert(new TreeObject(key));
         }
 
+        // dump-<type>.<degree>.txt is written only when --debug=1.
         if (arguments.getDebugLevel() == 1) {
             String dumpFileName = "dump-" + treeType + "." + degree + ".txt";
             try (PrintWriter out = new PrintWriter(dumpFileName)) {
@@ -65,6 +71,8 @@ public class SSHCreateBTree {
             }
         }
 
+        // SSHLogDB.db is written only when --database=yes. The table name is the tree type
+        // with hyphens removed inside dumpToDatabase.
         if(arguments.getDatabase()) {
             btree.dumpToDatabase("SSHLogDB.db", arguments.getTreeType());
         }

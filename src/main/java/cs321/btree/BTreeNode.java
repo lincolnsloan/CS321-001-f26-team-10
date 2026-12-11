@@ -143,6 +143,11 @@ public class BTreeNode implements KeyInterface<Long> {
         children[index] = offset;
     }
 
+    /**
+     * Returns this node's disk address so the cache can index nodes by address.
+     *
+     * @return the byte offset of this node
+     */
     @Override
     public Long getKey() {
         return address;
