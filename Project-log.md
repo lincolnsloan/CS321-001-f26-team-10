@@ -1,5 +1,5 @@
 ### Project Log
-## Team 3
+## Team 10
 
 `Gavin Dombrowsky`
 `Lincoln Sloan`
